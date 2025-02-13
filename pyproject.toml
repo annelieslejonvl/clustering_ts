@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "clustering_ts"
+version = "0.1.0"
+description = "A package for and clustering flemish regions"
+authors = [
+    { name = "Annelies Lejon", email = "annelies.lejon@vlaanderen.be" }
+]
+license = { text = "MIT" }
+readme = "README.md"
+requires-python = ">=3.11"
+
+[tool.setuptools.packages.find]
+where = ["clustering_ts"]
+
+[tool.setuptools]

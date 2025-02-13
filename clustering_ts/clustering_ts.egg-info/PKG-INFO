@@ -1,0 +1,10 @@
+Metadata-Version: 2.2
+Name: clustering_ts
+Version: 0.1.0
+Summary: A package for and clustering flemish regions
+Author-email: Annelies Lejon <annelies.lejon@vlaanderen.be>
+License: MIT
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+
+##ackage to cluster Communities in Flanders based on demographic/socio-economic data
