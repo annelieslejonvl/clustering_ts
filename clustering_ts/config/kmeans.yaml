@@ -1,14 +1,14 @@
 param_grid:
   scaler:
-    - scper: ["minmax","zscore",False]
-    - scac: ["minmax","zscore",False]
+    - scper: [False]
+    - scac: [False]
     - reduction_method: ['umap']
     - ncomp: [3,4,11]
   smoother: 
-    - method: ["sg",'wavelet']
-    - ws: [5,8,11]
-    #- scales: [[2,4,8],[2,4,8,16]]
+    - method: ["downsample"]
+    #- ws: [[3,5,8]]
   clusterer:
-    - method: ['KMeans']
+    - clusterer_model: ['KMeans']
+    - distance_metric: ['dtw']
     - nc: [2,3,4]
-    #- sakoe: [5,8,11]
+    - sakoe: [2,3,5]

@@ -24,10 +24,14 @@ def inverse_variance_weights(multiscale_data):
     return weights / np.sum(weights)  # Normalize so they sum to 1
 # Custom Transformer for Smoothing
 class SmoothingTransformer(BaseEstimator, TransformerMixin):
-    def __init__(self, method="simple", ws=3, scales = [1,2,4]):
+    def __init__(self, method="simple", ws=3,scales=None):
         self.method = method
         self.window_size = ws
         self.scales = scales
+        self.multiscale = False
+        if(scales is not None or type(ws)==list):
+            self.multiscale = True
+        
 
 
     
@@ -83,22 +87,34 @@ class SmoothingTransformer(BaseEstimator, TransformerMixin):
         return self
     
     
-
     def transform(self, X):
         weights = None
-        
-        if self.method == "simple":  # Moving Average
-            #return np.array([np.convolve(x, np.ones(self.window_size)/self.window_size, mode='same') for x in X])
-            return np.array([np.convolve(X[i, :, k], np.ones(self.window_size)/self.window_size, mode='same') for i in range(X.shape[0]) for k in range(X.shape[2])]).reshape(X.shape)
-        elif self.method == "sg":  # Savitzky-Golay Filter
-            return np.array([savgol_filter(X[i, :, k], self.window_size, polyorder=2) for i in range(X.shape[0]) for k in range(X.shape[2])]).reshape(X.shape)
-        elif self.method =="downsample":
+        if(self.scales is not None):
             X_arr = []
             for scale in self.scales:
                 
                X_arr.append(self.downsample_timeseries(X,scale))
             weights =   inverse_variance_weights(X_arr)
-            return (X_arr,weights)
+            return (X_arr, weights)
+        elif(type(self.window_size)==list):
+            X_arr = []
+            for ws in self.window_size:
+                X_arr.append(self.transform_level(X,ws))
+            weights = inverse_variance_weights(X_arr)
+            return (X_arr, weights)
+        else:
+            return self.transform_level(X,self.window_size)
+
+        
+                
+    def transform_level(self, X,ws):
+        
+        if self.method == "simple":  # Moving Average
+            #return np.array([np.convolve(x, np.ones(self.window_size)/self.window_size, mode='same') for x in X])
+            return np.array([np.convolve(X[i, :, k], np.ones(ws)/ws, mode='same') for i in range(X.shape[0]) for k in range(X.shape[2])]).reshape(X.shape)
+        elif self.method == "sg":  # Savitzky-Golay Filter
+            return np.array([savgol_filter(X[i, :, k], ws, polyorder=2) for i in range(X.shape[0]) for k in range(X.shape[2])]).reshape(X.shape)
+    
         elif self.method == 'wavelet':
             return self.wavelet_transform_reconstruction(X)
             

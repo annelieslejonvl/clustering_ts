@@ -133,6 +133,10 @@ if __name__ == "__main__":
     input_file = os.path.join('./data/input_clustering/',args.input_file)
     save_mode = args.save
     res_dir = args.res_dir
+    if(not os.path.exists(res_dir)):
+        os.makedirs(res_dir)
+        os.makedirs(res_dir+"/labels/")
+        os.makedirs(res_dir+ "/scores/")
     print(f'current directory: {os.getcwd()}')
     print(f'current subdirs:{os.listdir()}')
     with open(os.path.join('clustering_ts','config',config_file+".yaml"),"r") as file: 
@@ -165,9 +169,12 @@ if __name__ == "__main__":
     for combo in all_combinations:
         scaler_params_val, smoother_params_val, clusterer_params_val = combo
         pipeline =Pipeline([
+            ("smoother", SmoothingTransformer(**dict(zip(smoother_params.keys(), smoother_params_val)))),
+
             ("scaler", ScalingTransformer(**dict(zip(scaler_params.keys(), scaler_params_val)))),
 
-            ("smoother", SmoothingTransformer(**dict(zip(smoother_params.keys(), smoother_params_val)))),
+
+
 
             ("clusterer",CustomTimeSeriesCluster(**dict(zip(clusterer_params.keys(), clusterer_params_val))))
             
@@ -183,7 +190,7 @@ if __name__ == "__main__":
         clusterer_name = '_'.join([f"{key}={convert_list_str(value)}" for key, value in zip(clusterer_params.keys(), clusterer_params_val)])
         pipeline_name = '_'.join([scaler_name,smoother_name,clusterer_name])
         print(f"{pipeline_name} =----davies:{score_dict['davies_bouldin']} cohesion:{score_dict['cohesion']} silhouette: {score_dict['silhouette']}")
-        np.savetxt(os.path.join(res_dir+'/labels',scaler_name+smoother_name+clusterer_name+'.txt'),pipeline[-1].labels_)
+        np.savetxt(os.path.join(res_dir,'labels',scaler_name+smoother_name+clusterer_name+'.txt'),pipeline[-1].labels_)
         score_dict['name'] = pipeline_name
         res_file.write(','.join([str(e) for e in list(score_dict.values())])+'\n')
         res_file.close()

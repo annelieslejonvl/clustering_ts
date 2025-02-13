@@ -1,13 +1,14 @@
 param_grid:
   scaler:
-    - scper: ["zscore"]
-    - scac: ["zscore"]
-    - reduction_method: [ False]
-    - ncomp: [1]
+    - scper: [False]
+    - scac: [ zscore]
+    - reduction_method: [ pca]
+    - ncomp: [3]
   smoother: 
     - method: ["downsample"]
     - scales: [[2,4,8,16]]
   clusterer:
-    - method: ['multiscale_dtw']
-    - nc: [2,3,4]
-    - sakoe: [5,8,11]   
+   - clusterer_model: ['KMeans']
+   - distance_metric: ['dtw']
+   - nc: [3,4]
+   - sakoe: [3,5,8]   

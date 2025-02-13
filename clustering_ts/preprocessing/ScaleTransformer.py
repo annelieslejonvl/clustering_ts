@@ -38,6 +38,7 @@ class ScalingTransformer(BaseEstimator, TransformerMixin):
         self.pca = None
         self.X_transformed = None
         self.n_components = ncomp
+        self.weights = None
     def remove_outliers_rolling(self, X_i):
         rolling_mean = pd.DataFrame(X_i).rolling(window=5, min_periods=1,axis=0).mean()
         rolling_std = pd.DataFrame(X_i).rolling(window=5, min_periods=1,axis=0).std()
@@ -55,7 +56,7 @@ class ScalingTransformer(BaseEstimator, TransformerMixin):
             X_i = pd.DataFrame(X_i).bfill(axis=0).values
         return X_i
 
-    def fit_i(self, X, y=None):    
+    def fit_i(self, X, y=None): 
         if(len(X.shape)==1):
             X = np.expand_dims(X,axis=1)       
         for i in range(X.shape[0]):
@@ -89,7 +90,7 @@ class ScalingTransformer(BaseEstimator, TransformerMixin):
                 self.scaler_across_community=TimeSeriesScalerMinMax()
             
             if(self.scaler_across_community is not False):
-                X_reshaped=self.scaler_across_community.fit_transform(X_scaled)
+                X_reshaped = self.scaler_across_community.fit_transform(X_scaled.reshape(-1, X_scaled.shape[-1])).reshape(X.shape)
             X_reshaped = X_reshaped.reshape(X.shape)
         
         else:
@@ -124,10 +125,14 @@ class ScalingTransformer(BaseEstimator, TransformerMixin):
     
     def fit(self,X,y  = None):
         
-        if(type(X) is not list):
+        if(type(X) is not list and type(X) is not tuple):
             self.X_transformed = self.fit_i(X)
         else:
-            self.weights = inverse_variance_weights(X)
+            if(type(X)==tuple):
+                self.weights = X[1]
+                X = X[0]
+            else:    
+                self.weights = inverse_variance_weights(X)
             X_arr = []
             for k in range(len(X)) :
                 X_arr.append(self.fit_i(X[k]))
@@ -135,7 +140,7 @@ class ScalingTransformer(BaseEstimator, TransformerMixin):
         return self 
 
     def transform(self, X):
-        if(type(X)==list):
+        if(self.weights is not None):
             return (self.X_transformed,self.weights)
         else:
             return self.X_transformed
