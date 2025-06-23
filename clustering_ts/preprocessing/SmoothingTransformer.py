@@ -24,10 +24,11 @@ def inverse_variance_weights(multiscale_data):
     return weights / np.sum(weights)  # Normalize so they sum to 1
 # Custom Transformer for Smoothing
 class SmoothingTransformer(BaseEstimator, TransformerMixin):
-    def __init__(self, method="simple", ws=3, scales = [1,2,4]):
+    def __init__(self, method="simple", ws=3,poly = 2, scales = [1,2,4]):
         self.method = method
-        self.window_size = ws
+        self.window_size = np.max([ws, poly+1])
         self.scales = scales
+        self.polyorder = poly
 
 
     
@@ -85,13 +86,16 @@ class SmoothingTransformer(BaseEstimator, TransformerMixin):
     
 
     def transform(self, X):
+        if self.method == 'None':
+            return X 
         weights = None
         
         if self.method == "simple":  # Moving Average
             #return np.array([np.convolve(x, np.ones(self.window_size)/self.window_size, mode='same') for x in X])
             return np.array([np.convolve(X[i, :, k], np.ones(self.window_size)/self.window_size, mode='same') for i in range(X.shape[0]) for k in range(X.shape[2])]).reshape(X.shape)
         elif self.method == "sg":  # Savitzky-Golay Filter
-            return np.array([savgol_filter(X[i, :, k], self.window_size, polyorder=2) for i in range(X.shape[0]) for k in range(X.shape[2])]).reshape(X.shape)
+            #return np.array([savgol_filter(X[i, :, k], self.window_size, polyorder=self.polyorder) for i in range(X.shape[0]) for k in range(X.shape[2])]).reshape(X.shape)
+            return savgol_filter(X, window_length=self.window_size, polyorder=self.polyorder, axis=1)
         elif self.method =="downsample":
             X_arr = []
             for scale in self.scales:
