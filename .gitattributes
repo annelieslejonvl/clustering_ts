@@ -1,0 +1,12 @@
+# Normalize line endings to LF in the repo, regardless of editor/OS.
+* text=auto eol=lf
+
+# Treat known binaries as binary (never line-ending-normalized or diffed as text).
+*.png binary
+*.jpg binary
+*.gif binary
+*.pdf binary
+*.xlsx binary
+*.shp binary
+*.dbf binary
+*.shx binary

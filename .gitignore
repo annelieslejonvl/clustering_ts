@@ -1,0 +1,23 @@
+# Python caches / build artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+
+# Data: inputs and generated cluster/label outputs (regenerated from code)
+data/
+*.csv
+
+# Generated outputs: maps, plots, LaTeX, large dumps
+*.html
+fig*/
+D_filtered*
+grid_test.txt
+
+# Windows batch scratch
+ensemble_grid.bat
