@@ -1,0 +1,18 @@
+param_grid:
+  scaler:
+    - scper: [False]
+    - scac: [False]
+    - scfeature: [ False]
+
+    - reduction_method: [umap]
+    - ncomp: [2,5,10]
+  smoother: 
+    - method: ["sg"]
+    - ws: [3]
+    - poly: [2,3]
+    #- scales: [[2,4,8],[2,4,8,16]]
+  clusterer:
+    - method: ['hierarchicaldtw']
+    - nc: [3,5]
+    - sakoe: [2,3]   
+    #- sakoe: [5,8,11]

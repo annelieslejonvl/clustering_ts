@@ -1,0 +1,15 @@
+param_grid:
+  scaler:
+    - scper: [False,zscore]
+    - scfeature: [False,zscore]
+    - reduction_method: [False]
+    - ncomp: [3]
+  smoother: 
+    - method: ["sg"']
+    - ws: [3]
+    #- scales: [[2,4,8],[2,4,8,16]]
+  clusterer:
+    - method: ['spectral']
+    - metric: ['dtw'']
+    - nc: [3]
+    #- sakoe: [5,8,11]

@@ -1,0 +1,19 @@
+param_grid:
+  scaler:
+    - scfeature: [False, zscore]
+    #- reduction: [False]
+    - reduction: ['pca','umap']
+    -  ncomp: [2,3,4]
+    #- scnei: [50,60,70,80]
+    #- scdist: [0.1,0.2,0.3,0.4,0.5]
+  smoother: 
+    - method: ["sg"]
+    - ws: [3,4]
+    - poly: [2,3]
+    #- scales: [[2,4,8],[2,4,8,16]]
+  clusterer:
+    - method: ['spectral']
+    - metric : ['dtw']
+    - nc: [3]
+    - sakoe: [2,3]
+    #- sakoe: [5,8,11]

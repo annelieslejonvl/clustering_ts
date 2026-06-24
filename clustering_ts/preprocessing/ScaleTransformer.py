@@ -1,31 +1,19 @@
 import numpy as np
-from sklearn.base import BaseEstimator, TransformerMixin
-from tslearn.preprocessing import TimeSeriesScalerMeanVariance,TimeSeriesScalerMinMax
-from sklearn.decomposition import PCA
-from sklearn.preprocessing import StandardScaler,MinMaxScaler
-from scipy.spatial.distance import mahalanobis
+import os
+import pathlib
 import pandas as pd
-from sklearn.manifold import TSNE, SpectralEmbedding
-from sklearn.metrics import pairwise_distances
 import tsfresh
 import umap
+from sklearn.base import BaseEstimator, TransformerMixin
+from sklearn.decomposition import PCA
+from sklearn.manifold import TSNE, SpectralEmbedding
+from sklearn.metrics import pairwise_distances
+from sklearn.preprocessing import StandardScaler, MinMaxScaler
+from scipy.spatial.distance import mahalanobis
+from tslearn.preprocessing import TimeSeriesScalerMeanVariance, TimeSeriesScalerMinMax
 from tsfresh.utilities.dataframe_functions import impute
 from tsfresh.feature_extraction import EfficientFCParameters
-import os 
-import pathlib
-def inverse_variance_weights(multiscale_data):
-    """
-    Compute inverse variance weights for different scales.
-    
-    Parameters:
-        multiscale_data (list of np.array): List of time series at different scales.
-        
-    Returns:
-        np.array: Weights for each scale.
-    """
-    variances = np.array([np.var(scale,axis=1).mean() for scale in multiscale_data])
-    weights = 1 / (variances + 1e-8)  # Add small value to avoid division by zero
-    return weights / np.sum(weights)  # Normalize so they sum to 1
+from clustering_ts.utils.process_data import inverse_variance_weights
 
 
 def convert_X_df(data):
@@ -73,11 +61,12 @@ class ScalingTransformer(BaseEstimator, TransformerMixin):
     def set_savefn(self, savefn):
         self.savefn = pathlib.Path(savefn)
     def remove_outliers_rolling(self, X_i):
-        rolling_mean = pd.DataFrame(X_i).rolling(window=5, min_periods=1,axis=0).mean()
-        rolling_std = pd.DataFrame(X_i).rolling(window=5, min_periods=1,axis=0).std()
+        df = pd.DataFrame(X_i)
+        rolling_mean = df.rolling(window=5, min_periods=1).mean()
+        rolling_std = df.rolling(window=5, min_periods=1).std()
         outlier_idx = np.unique(np.where(abs(X_i - rolling_mean) > 3 * rolling_std)[0])
-        X_i[outlier_idx,:] = np.nan
-        X_i = pd.DataFrame(X_i).interpolate(method='polynomial', order=2).bfill(axis=0).ffill(axis=0).values
+        X_i[outlier_idx, :] = np.nan
+        X_i = pd.DataFrame(X_i).interpolate(method='polynomial', order=2).bfill().ffill().values
         return X_i
     
     def remove_outliers(self, X_i):

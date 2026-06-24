@@ -1,27 +1,8 @@
-from sklearn.datasets import make_classification
-
-
-
 import numpy as np
-from tslearn.clustering import TimeSeriesKMeans
+import pywt
 from scipy.signal import savgol_filter
 from sklearn.base import BaseEstimator, TransformerMixin
-
-from sklearn.base import BaseEstimator, ClusterMixin
-import pywt
-def inverse_variance_weights(multiscale_data):
-    """
-    Compute inverse variance weights for different scales.
-    
-    Parameters:
-        multiscale_data (list of np.array): List of time series at different scales.
-        
-    Returns:
-        np.array: Weights for each scale.
-    """
-    variances = np.array([np.var(scale,axis=1).mean() for scale in multiscale_data])
-    weights = 1 / (variances + 1e-8)  # Add small value to avoid division by zero
-    return weights / np.sum(weights)  # Normalize so they sum to 1
+from clustering_ts.utils.process_data import inverse_variance_weights
 # Custom Transformer for Smoothing
 class SmoothingTransformer(BaseEstimator, TransformerMixin):
     def __init__(self, method="simple", ws=3,poly = 2, scales = [1,2,4]):

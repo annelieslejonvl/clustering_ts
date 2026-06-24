@@ -1,0 +1,15 @@
+param_grid:
+  scaler:
+    - scper: [False]
+    - scac: [False]
+    - scfeature: [False]
+    - reduction_method: [pca]
+    - ncomp: [1]
+  smoother: 
+    - method: ["sg",'wavelet']
+    - ws: [3,5]
+    #- scales: [[2,4,8],[2,4,8,16]]
+  clusterer:
+    - method: ['gmm']
+    - nc: [3,4]
+    #- sakoe: [5,8,11]

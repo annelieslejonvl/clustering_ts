@@ -1,70 +1,35 @@
-def warn(*args, **kwargs):
-    pass
 import warnings
-warnings.warn = warn
+warnings.filterwarnings("ignore")
 
-from sklearn.pipeline import Pipeline
-from sklearn.svm import SVC
-from sklearn.preprocessing import StandardScaler
-from sklearn.datasets import make_classification
-from sklearn.model_selection import train_test_split
-from sklearn.pipeline import Pipeline
-
-
-from tslearn.neighbors import KNeighborsTimeSeriesClassifier
-from tslearn.preprocessing import TimeSeriesScalerMinMax, TimeSeriesScalerMeanVariance
-from tslearn.datasets import CachedDatasets
-
-from sklearn.model_selection import GridSearchCV, StratifiedKFold, ShuffleSplit
-from sklearn.pipeline import Pipeline
-
-import numpy as np
-
-import matplotlib.pyplot as plt
-
-
-import numpy as np
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import MinMaxScaler, Normalizer
-from sklearn.cluster import KMeans, DBSCAN
-from tslearn.clustering import TimeSeriesKMeans
-from scipy.signal import savgol_filter
-from sklearn.base import BaseEstimator, TransformerMixin
-from sklearn.model_selection import GridSearchCV
-
-from sklearn.base import BaseEstimator, ClusterMixin
-from tslearn.clustering import TimeSeriesKMeans
-from tslearn.metrics import cdist_dtw
-from sklearn.metrics import silhouette_score
-from clustering_ts.clustering.ClusterTransformers import  CustomTimeSeriesCluster, HMMClusterer
-from clustering_ts.preprocessing.ScaleTransformer import ScalingTransformer
-from clustering_ts.clustering.metrics import TimeSeriesDistanceCalculator
-
-from clustering_ts.preprocessing.SmoothingTransformer import SmoothingTransformer
-import sklearn.exceptions
-import os
-os.environ["PYTHONPATH"] = os.path.dirname(sklearn.exceptions.__file__)
-os.environ["PYTHONWARNINGS"] = "ignore:: FutureWarning"
-import time
-import yaml
 import argparse
 import itertools
-from utils.process_data import process_input_file
-from clustering_ts.utils.visualization import Visualizer
-# Suppress FutureWarning messages
-
-import pandas as pd
-import seaborn as sns
-            
-
-import plotly.express as px
-from itertools import combinations
-
+import os
 import re
+import time
+import yaml
 
-from sklearn.metrics import silhouette_score
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import plotly.express as px
+import seaborn as sns
 
-from sklearn.metrics import make_scorer
+from itertools import combinations
+from sklearn.base import BaseEstimator, ClusterMixin, TransformerMixin
+from sklearn.cluster import KMeans, DBSCAN
+from sklearn.metrics import silhouette_score, make_scorer
+from sklearn.model_selection import GridSearchCV, StratifiedKFold, ShuffleSplit
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import MinMaxScaler, Normalizer, StandardScaler
+from tslearn.clustering import TimeSeriesKMeans
+from tslearn.metrics import cdist_dtw
+
+from clustering_ts.clustering.ClusterTransformers import CustomTimeSeriesCluster, HMMClusterer
+from clustering_ts.clustering.metrics import TimeSeriesDistanceCalculator
+from clustering_ts.preprocessing.ScaleTransformer import ScalingTransformer
+from clustering_ts.preprocessing.SmoothingTransformer import SmoothingTransformer
+from clustering_ts.utils.process_data import process_input_file
+from clustering_ts.utils.visualization import Visualizer
 
 
 def safe_filename(s):
@@ -74,13 +39,7 @@ def safe_filename(s):
 
 # Custom scoring function to use the `.score()` method of the estimator
 def clustering_scorer(estimator, X, y=None):
-    print(X.shape)
-    print("scoring method")
-    print(f"Scoring called! X.shape = {X.shape}")
-    print(f"estimator: {estimator}")
-    score = estimator.score(X)
-    print(f"Score: {score}")
-    return score
+    return estimator.score(X)
 
 def build_param_grid_from_yaml(params):
     params_grid = {}
@@ -288,8 +247,8 @@ if __name__ == "__main__":
             
         ])
         
-        base_dir = "C:\\Users/lejonan/Documents/VSArepos/demografie_analysis/"
-        res_dir = os.path.join(base_dir, pipeline[-1].method + pipeline[-1].metric+ '_'+ (args.input_file).split('matrix_')[1].split('.csv')[0]) 
+        base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        res_dir = os.path.join(base_dir, pipeline[-1].method + pipeline[-1].metric + '_' + (args.input_file).split('matrix_')[1].split('.csv')[0])
         res_dir = res_dir.replace('exclbig','eb').replace('ageweights','aw').replace('False','0').replace('True','1')
         res_fn = os.path.join(res_dir,'scores', 'results_'+config_file+'.csv')
         res_fn_smooth =  os.path.join(res_dir,'scores', 'smooth_results_'+config_file+'.csv')

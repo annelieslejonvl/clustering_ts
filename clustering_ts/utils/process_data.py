@@ -3,6 +3,12 @@ import numpy as np
 import os
 
 basedir = "../"
+
+
+def inverse_variance_weights(multiscale_data):
+    variances = np.array([np.var(scale, axis=1).mean() for scale in multiscale_data])
+    weights = 1 / (variances + 1e-8)
+    return weights / np.sum(weights)
 algo_mapping = {'KMeans':'kmeans', 'spectral':'hdbscan', 'hdbscan':'hdbscan'}
 smoothing_features = ['method', 'ws']
 scaling_features = ['scfeature', 'fsext','reduction','ncomp']

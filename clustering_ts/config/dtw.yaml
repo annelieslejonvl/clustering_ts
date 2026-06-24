@@ -1,14 +1,20 @@
 param_grid:
   scaler:
-    - scper: ["minmax","zscore",False]
-    - scac: ["minmax","zscore",False]
-    - reduction_method: [pca,umap]
-    - ncomp: [3,4,11]
+    - scper: [False]
+    - scac: [False]
+    - scfeature: [False,  zscore]
+
+    #- reduction: [umap, pca]
+    #- ncomp: [2,3,4]
   smoother: 
-    - method: ["sg",'wavelet']
-    - ws: [5,8,11]
+    - method: ["sg"]
+    - ws: [3,5]
+    - poly: [2,3]
     #- scales: [[2,4,8],[2,4,8,16]]
   clusterer:
-    - method: ['dtw']
+    - method: ['KMeans']
+    - metric: ['dtw']
     - nc: [2,3]
+    - sakoe: [2,3]  
+    - gamma: [0.5, 1, ]
     #- sakoe: [5,8,11]
