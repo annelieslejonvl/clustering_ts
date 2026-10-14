@@ -1,0 +1,100 @@
+SigClust -- single-Gaussian null, cluster-index statistic (nsim=999)
+
+== births  (n=285) ==
+  [level      ] k=3  CI=0.618  null=0.703  z=+5.0  p=0.0010
+        cluster 0 (n=110): CI=0.773  p=0.0690  -> homogeneous (real)
+        cluster 1 (n=133): CI=0.784  p=0.0240  -> splittable
+        cluster 2 (n= 42): CI=0.683  p=0.0060  -> splittable
+  [trend      ] k=3  CI=0.858  null=0.837  z=-2.1  p=0.9910
+        cluster 0 (n=138): CI=0.814  p=0.5950  -> homogeneous (real)
+        cluster 1 (n= 55): CI=0.841  p=0.9430  -> homogeneous (real)
+        cluster 2 (n= 92): CI=0.796  p=0.6000  -> homogeneous (real)
+  [volatility ] k=3  CI=0.683  null=0.705  z=+1.3  p=0.0970
+        cluster 0 (n=141): CI=0.777  p=0.1060  -> homogeneous (real)
+        cluster 1 (n= 22): CI=0.671  p=0.0590  -> homogeneous (real)
+        cluster 2 (n=122): CI=0.802  p=0.6160  -> homogeneous (real)
+
+== deaths  (n=285) ==
+  [level      ] k=3  CI=0.488  null=0.557  z=+3.3  p=0.0010
+        cluster 0 (n= 24): CI=0.485  p=0.1390  -> homogeneous (real)
+        cluster 1 (n=155): CI=0.564  p=0.0040  -> splittable
+        cluster 2 (n=106): CI=0.400  p=0.0010  -> splittable
+  [trend      ] k=4  CI=0.623  null=0.589  z=-1.6  p=0.9450
+        cluster 0 (n= 93): CI=0.595  p=0.1170  -> homogeneous (real)
+        cluster 1 (n= 57): CI=0.658  p=0.9570  -> homogeneous (real)
+        cluster 2 (n=100): CI=0.610  p=0.2070  -> homogeneous (real)
+        cluster 3 (n= 35): CI=0.571  p=0.3640  -> homogeneous (real)
+  [volatility ] k=3  CI=0.456  null=0.522  z=+3.2  p=0.0010
+        cluster 0 (n=148): CI=0.626  p=0.2160  -> homogeneous (real)
+        cluster 1 (n= 23): CI=0.464  p=0.0940  -> homogeneous (real)
+        cluster 2 (n=114): CI=0.628  p=0.4110  -> homogeneous (real)
+
+== internal_immigration  (n=285) ==
+  [level      ] k=4  CI=0.581  null=0.663  z=+4.8  p=0.0010
+        cluster 0 (n= 62): CI=0.489  p=0.0010  -> splittable
+        cluster 1 (n=148): CI=0.745  p=0.0010  -> splittable
+        cluster 2 (n=  8): CI=0.456  p=0.0740  -> homogeneous (real)
+        cluster 3 (n= 67): CI=0.709  p=0.0020  -> splittable
+  [trend      ] k=3  CI=0.708  null=0.773  z=+4.5  p=0.0010
+        cluster 0 (n=119): CI=0.795  p=0.5500  -> homogeneous (real)
+        cluster 1 (n= 97): CI=0.867  p=0.8030  -> homogeneous (real)
+        cluster 2 (n= 69): CI=0.816  p=0.1970  -> homogeneous (real)
+  [volatility ] k=5  CI=0.570  null=0.668  z=+5.7  p=0.0010
+        cluster 0 (n= 83): CI=0.870  p=0.6330  -> homogeneous (real)
+        cluster 1 (n=  8): CI=0.673  p=0.5000  -> homogeneous (real)
+        cluster 2 (n= 92): CI=0.845  p=0.1520  -> homogeneous (real)
+        cluster 3 (n= 69): CI=0.706  p=0.0030  -> splittable
+        cluster 4 (n= 33): CI=0.809  p=0.4320  -> homogeneous (real)
+
+== internal_emigration  (n=285) ==
+  [level      ] k=4  CI=0.535  null=0.662  z=+7.4  p=0.0010
+        cluster 0 (n=109): CI=0.750  p=0.0010  -> splittable
+        cluster 1 (n= 27): CI=0.635  p=0.0060  -> splittable
+        cluster 2 (n=105): CI=0.774  p=0.0010  -> splittable
+        cluster 3 (n= 44): CI=0.618  p=0.0010  -> splittable
+  [trend      ] k=3  CI=0.797  null=0.819  z=+1.8  p=0.0420
+        cluster 0 (n= 57): CI=0.864  p=0.9510  -> homogeneous (real)
+        cluster 1 (n= 96): CI=0.868  p=0.5430  -> homogeneous (real)
+        cluster 2 (n=132): CI=0.877  p=0.7800  -> homogeneous (real)
+  [volatility ] k=5  CI=0.553  null=0.646  z=+5.3  p=0.0010
+        cluster 0 (n= 98): CI=0.874  p=0.3410  -> homogeneous (real)
+        cluster 1 (n= 36): CI=0.809  p=0.3330  -> homogeneous (real)
+        cluster 2 (n=  9): CI=0.670  p=0.3050  -> homogeneous (real)
+        cluster 3 (n= 62): CI=0.854  p=0.1920  -> homogeneous (real)
+        cluster 4 (n= 80): CI=0.719  p=0.0010  -> splittable
+
+== external_immigration  (n=285) ==
+  [level      ] k=3  CI=0.284  null=0.450  z=+9.0  p=0.0010
+        cluster 0 (n=230): CI=0.562  p=0.0010  -> splittable
+        cluster 1 (n= 16): CI=0.379  p=0.0010  -> splittable
+        cluster 2 (n= 39): CI=0.598  p=0.0190  -> splittable
+  [trend      ] k=3  CI=0.817  null=0.800  z=-1.3  p=0.9020
+        cluster 0 (n=149): CI=0.807  p=0.3690  -> homogeneous (real)
+        cluster 1 (n= 18): CI=0.744  p=0.4570  -> homogeneous (real)
+        cluster 2 (n=118): CI=0.831  p=0.2000  -> homogeneous (real)
+  [volatility ] k=4  CI=0.394  null=0.504  z=+6.0  p=0.0010
+        cluster 0 (n= 81): CI=0.839  p=0.2050  -> homogeneous (real)
+        cluster 1 (n=  8): CI=0.685  p=0.6510  -> homogeneous (real)
+        cluster 2 (n=182): CI=0.820  p=0.0140  -> splittable
+        cluster 3 (n= 14): CI=0.636  p=0.1880  -> homogeneous (real)
+
+Structure SigClust summary (Holm-Bonferroni across all axes):
+         feature_set       lens  k     ci     p  p_holm  significant_0.05
+              births      level  3 0.6177 0.001   0.015              True
+              births      trend  3 0.8584 0.991   1.000             False
+              births volatility  3 0.6832 0.097   0.388             False
+              deaths      level  3 0.4876 0.001   0.015              True
+              deaths      trend  4 0.6232 0.945   1.000             False
+              deaths volatility  3 0.4562 0.001   0.015              True
+internal_immigration      level  4 0.5807 0.001   0.015              True
+internal_immigration      trend  3 0.7081 0.001   0.015              True
+internal_immigration volatility  5 0.5703 0.001   0.015              True
+ internal_emigration      level  4 0.5345 0.001   0.015              True
+ internal_emigration      trend  3 0.7975 0.042   0.210             False
+ internal_emigration volatility  5 0.5529 0.001   0.015              True
+external_immigration      level  3 0.2842 0.001   0.015              True
+external_immigration      trend  3 0.8165 0.902   1.000             False
+external_immigration volatility  4 0.3944 0.001   0.015              True
+
+10/15 axes significant at Holm-adjusted 0.05.
+Wrote sigclust.csv and sigclust_clusters.csv to data/cluster_labels/.

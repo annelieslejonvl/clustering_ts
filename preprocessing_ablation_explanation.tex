@@ -1,0 +1,163 @@
+\section{Preprocessing en ablation}
+\label{sec:preprocessing-ablation}
+
+Vooraleer de verschillende clusteringsalgoritmen worden toegepast, worden de
+demografische tijdreeksen omgezet naar een compacte en vergelijkbare
+feature-representatie. Voor elke demografische variabele vertrekken we van een
+multivariate tijdreeks
+\[
+    X^{(f)} \in \mathbb{R}^{n \times T \times C_f},
+\]
+waarbij \(n\) het aantal gemeenten is, \(T\) het aantal jaren en \(C_f\) het aantal
+kanalen binnen variabele \(f\). Voor fertiliteit zijn dit bijvoorbeeld
+leeftijdscategorieen, terwijl het bij mortaliteit om geslacht of leeftijdsgroepen kan
+gaan. Uit deze tijdreeksen worden de descriptoren uit Sectie~2 afgeleid:
+\texttt{level}, \texttt{trend}, \texttt{volatility}, \texttt{crisis2015},
+\texttt{crisis2020}, \texttt{recovery} en \texttt{all\_combined}. Elke descriptor
+levert een matrix
+\[
+    M^{(f,r)} \in \mathbb{R}^{n \times p_{f,r}},
+\]
+waarbij elke rij een gemeente beschrijft en elke kolom een kenmerk binnen
+representatie \(r\) is. De preprocessing bepaalt hoe deze matrix geschaald,
+gladgestreken of gereduceerd wordt vooraleer ze wordt geclusterd.
+
+\subsection{Mogelijke preprocessing-stappen}
+\label{subsec:preprocessing-scaling}
+
+De standaardkeuze is een robuuste schaaltransformatie. Eerst worden extreme waarden
+per kenmerk beperkt via winsorisatie. Daarna wordt elk kenmerk gecentreerd rond de
+mediaan en gedeeld door de median absolute deviation (MAD):
+\[
+    z_{ij}
+    =
+    \frac{\tilde{m}_{ij} - \operatorname{median}(\tilde{m}_{\cdot j})}
+         {1.4826\,\operatorname{median}
+         \left(|\tilde{m}_{\cdot j} -
+         \operatorname{median}(\tilde{m}_{\cdot j})|\right)} .
+\]
+Hierbij is \(\tilde{m}_{ij}\) de gewinsoriseerde waarde. Deze keuze is minder
+gevoelig voor uitschieters dan een klassieke z-score en wordt in de tabellen
+aangeduid als \texttt{robust}.
+
+Naast deze baseline zijn verschillende alternatieven mogelijk:
+\begin{itemize}
+    \item \textbf{\texttt{asinh}} comprimeert zware staarten via een
+    \(\operatorname{asinh}\)-transformatie in robuuste z-scores. Deze transformatie
+    blijft ongeveer lineair rond het centrum, maar gedraagt zich logaritmisch voor
+    grote waarden.
+    \item \textbf{\texttt{rank}} vervangt elk kenmerk door de bijhorende
+    Gaussiaanse rangscore. Hierdoor blijft enkel de rangorde over en verdwijnt de
+    invloed van absolute uitbijtermagnitudes.
+    \item \textbf{\texttt{size\_regress}} verwijdert per kenmerk de lineaire
+    component die verklaard wordt door \(\log\)-populatie. De geclusterde matrix
+    bestaat dan uit de residuen van
+    \[
+        M_{\cdot j} = \alpha_j + \beta_j \log(P) + \varepsilon_j.
+    \]
+    Deze stap is nuttig wanneer clusters anders voornamelijk gemeenteomvang meten.
+    \item \textbf{\texttt{shrink}} past een empirische-Bayes shrinkage toe op de
+    ruwe rates. Per jaar en kanaal worden gemeentelijke rates naar het
+    cross-sectionele gemiddelde getrokken, sterker voor kleine gemeenten waar de
+    samplingvariantie groter is.
+    \item \textbf{\texttt{clr}} gebruikt een centred-log-ratio-transformatie over
+    de kanaalas:
+    \[
+        \operatorname{clr}(x_c)
+        =
+        \log(x_c + \epsilon)
+        -
+        \frac{1}{C_f}\sum_{d=1}^{C_f}\log(x_d + \epsilon).
+    \]
+    Deze transformatie verandert de interpretatie van absolute magnitudes naar
+    composities of aandelen. Daardoor is de silhouette-score niet rechtstreeks
+    vergelijkbaar met de magnitudegerichte transformaties.
+\end{itemize}
+
+Een tweede mogelijke stap is smoothing van de tijdreeksen. Voor descriptoren die een
+traag varierende grootheid schatten, kan smoothing ruis in de jaar-op-jaarfluctuaties
+verminderen. In deze analyse is dat vooral verdedigbaar voor \texttt{level} en
+\texttt{trend}. Voor \texttt{volatility}, \texttt{crisis2015}, \texttt{crisis2020}
+en \texttt{recovery} is smoothing minder geschikt, omdat net de lokale schokken,
+eindpuntverschillen of kortetermijnvariatie de relevante signalen vormen. De
+onderzochte smoothers zijn:
+\begin{itemize}
+    \item \textbf{Geen smoothing} (\texttt{none}), waarbij de ruwe tijdreeks
+    behouden blijft.
+    \item \textbf{Gecentreerd voortschrijdend gemiddelde} (\texttt{ma3}), met
+    vensterlengte 3:
+    \[
+        \bar{x}_{i,t,c}
+        =
+        \frac{1}{3}\left(x_{i,t-1,c} + x_{i,t,c} + x_{i,t+1,c}\right),
+    \]
+    met randbehandeling zodat de tijdreeks dezelfde lengte behoudt.
+    \item \textbf{Savitzky--Golay-filter} (\texttt{sg5p2}), waarbij in een lokaal
+    venster van lengte 5 een polynoom van graad 2 wordt gefit. Deze methode dempt
+    ruis, maar bewaart lokale hellingen beter dan een eenvoudig gemiddelde.
+\end{itemize}
+
+Een derde mogelijke stap is dimensiereductie. Wanneer representaties veel
+gecorreleerde kenmerken bevatten, vooral bij \texttt{all\_combined}, kan
+dimensiereductie de geclusterde ruimte compacter maken. De belangrijkste optie is
+PCA. Na centrering wordt de matrix geprojecteerd op de eerste \(q\)
+hoofdcomponenten:
+\[
+    S_{\mathrm{PCA}} = (S - \bar{S}) V_q,
+\]
+waarbij \(q\) gekozen wordt zodat minstens \(90\%\) van de variantie behouden blijft.
+In de tabellen wordt dit aangeduid als \texttt{pca90}. Voor representaties met heel
+weinig kenmerken kan PCA weinig of niets veranderen.
+
+\subsection{Ablation-procedure}
+\label{subsec:ablation-procedure}
+
+De ablation-procedure onderzoekt of extra preprocessing de clusterkwaliteit werkelijk
+verbetert. De analyse wordt uitgevoerd per combinatie van demografische variabele
+\(f\) en representatie \(r\). Voor elke preprocessing-keuze wordt eerst de finale
+matrix \(S^{(f,r)}\) geconstrueerd. Vervolgens worden dezelfde algoritmen getest als
+in Sectie~3. In deze experimenten wordt telkens \(k=3\) gebruikt.
+
+Voor elke matrix worden KMeans, Gaussian mixture models, Ward-clustering en spectrale
+clustering gefit. Een oplossing is admissible wanneer elke cluster minstens 10
+gemeenten bevat. Als meerdere admissible oplossingen bestaan, wordt het algoritme met
+de hoogste silhouette-score gekozen. Als geen enkel algoritme aan de
+minimumclustergrootte voldoet, wordt de minst gedegenereerde oplossing behouden en als
+niet-admissible gemarkeerd.
+
+De evaluatie gebruikt de volgende grootheden:
+\begin{itemize}
+    \item \textbf{\texttt{silhouette}} meet hoe duidelijk gemeenten dichter bij hun
+    eigen cluster liggen dan bij andere clusters. Dit is dezelfde clusterkwaliteitsmaat
+    als in Sectie~3.
+    \item \textbf{\texttt{stability\_ari}} is de bootstrap-stabiliteit, uitgedrukt
+    als adjusted Rand index tussen herhaalde clusteroplossingen.
+    \item \textbf{\texttt{ari\_vs\_baseline}} vergelijkt de gekozen partitie met de
+    baselinepartitie voor dezelfde stroom en representatie.
+    \item \textbf{\texttt{pop\_coherence}} meet welk aandeel van de variantie in
+    \(\log\)-populatie door de clusters verklaard wordt. Een hoge waarde wijst erop
+    dat de clustering mogelijk vooral gemeenteomvang reflecteert.
+    \item \textbf{\texttt{min\_cluster\_size}} controleert of de oplossing geen zeer
+    kleine of inhoudelijk moeilijk interpreteerbare cluster bevat.
+\end{itemize}
+
+De ablation bestaat uit drie afzonderlijke testen. Ten eerste vergelijkt de
+smoothing-ablation \texttt{none}, \texttt{ma3} en \texttt{sg5p2}, maar alleen voor
+\texttt{level} en \texttt{trend}; de resultaten staan in
+Tabel~\ref{tab:prep-smoothing}. Ten tweede vergelijkt de PCA-ablation de volledige
+representatie met \texttt{pca90}; de resultaten staan in
+Tabel~\ref{tab:prep-pca}. Ten derde vergelijkt de transform-ablation de baseline
+\texttt{robust} met \texttt{asinh}, \texttt{rank}, \texttt{size\_regress},
+\texttt{shrink} en \texttt{clr}; de resultaten staan in
+Tabel~\ref{tab:prep-transform}.
+
+Voor de uiteindelijke aanbeveling worden alleen transformaties vergeleken die dezelfde
+magnitudegerichte featuregeometrie behouden: \texttt{robust}, \texttt{asinh},
+\texttt{rank}, \texttt{size\_regress} en \texttt{shrink}. De
+\texttt{clr}-transformatie wordt apart ge\"interpreteerd, omdat ze de ruimte verandert
+van absolute magnitudes naar composities. Per combinatie \((f,r)\) wordt de
+preprocessing gekozen met de hoogste silhouette-score, op voorwaarde dat
+\texttt{stability\_ari} minstens 0.5 bedraagt. Indien geen admissible kandidaat deze
+stabiliteitsdrempel haalt, wordt de meest stabiele admissible kandidaat gekozen; als
+ook die ontbreekt, wordt de minst gedegenereerde oplossing gerapporteerd. De aanbevolen
+keuzes staan in Tabel~\ref{tab:prep-recommended}.

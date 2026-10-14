@@ -4,7 +4,8 @@ Self-contained: depends only on numpy + pandas (no scipy/sklearn/tslearn), so it
 anywhere and gives a reproducible reference point before any DTW / autoencoder / GNN model.
 
 Data: 285 Flemish municipalities x 13 years (2010-2022) x F age/category features, for
-three feature sets -- births, internal immigration, external immigration. The window
+five feature sets -- births, deaths, internal immigration, internal emigration, external
+immigration. The window
 contains two synchronized shocks (2015 migration crisis, 2020-21 COVID), so a naive
 flatten+KMeans clusters on crisis magnitude. We therefore report two complementary views:
 
@@ -38,7 +39,9 @@ K_RANGE = range(MIN_K, 7)
 
 FEATURE_SETS = {
     "births":              "ts_matrix_birth_normed.csv",
+    "deaths":              "ts_matrix_overlijden_normed.csv",
     "internal_immigration": "ts_matrix_interneimm_normed.csv",
+    "internal_emigration":  "ts_matrix_interneem_normed.csv",
     "external_immigration": "ts_matrix_immigr_normed.csv",
 }
 

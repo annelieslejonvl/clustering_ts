@@ -1,0 +1,45 @@
+\begin{table}
+\caption{Recommended preprocessing per (flow, representation): same-space pipeline selection -- a composition of series (none/ma3/sg5p2/shrink), scaling (robust/asinh/rank/size\_regress) and no dimensionality change -- giving the highest silhouette among admissible partitions whose bootstrap stability is at least 0.5 (``favour optimal silhouette unless stability dramatically drops''). An alternative is adopted only if it genuinely improves silhouette over the robust baseline ($\Delta$ sil. $\geq 0.01$) and is stable; if a preprocessing adds no value the original (robust) is retained. clr and PCA are excluded here: they change the feature space, so their silhouette is not comparable (judged separately in the ablation tables).}
+\label{tab:prep-recommended}
+\begin{tabular}{llllrrrrrrl}
+\toprule
+flow & representation & choice & algorithm & silhouette & stability\_ari & pop\_coherence & d\_sil\_vs\_robust & d\_pop\_coherence\_vs\_robust & d\_stab\_vs\_robust & basis \\
+\midrule
+births & level & sg5p2+size\_regress & Ward & 0.312000 & 0.732000 & 0.022000 & 0.094000 & -0.006000 & 0.013000 & max-sil | gain>=0.01 | stab>=floor \\
+births & trend & ma3 & KMeans & 0.154000 & 0.792000 & 0.013000 & 0.011000 & -0.007000 & -0.033000 & max-sil | gain>=0.01 | stab>=floor \\
+births & volatility & robust & Ward & 0.309000 & 0.297000 & 0.359000 & 0.000000 & 0.000000 & 0.000000 & robust: no added value \\
+births & crisis2015 & size\_regress & Spectral & 0.205000 & 0.803000 & 0.063000 & 0.083000 & 0.053000 & 0.492000 & max-sil | gain>=0.01 | stab>=floor \\
+births & crisis2020 & robust & Ward & 0.161000 & 0.344000 & 0.014000 & 0.000000 & 0.000000 & 0.000000 & robust: no added value \\
+births & recovery & shrink+size\_regress & Spectral & 0.653000 & 0.990000 & 0.011000 & 0.521000 & 0.009000 & 0.457000 & max-sil | gain>=0.01 | stab>=floor \\
+births & all\_combined & shrink+size\_regress & KMeans & 0.458000 & 0.988000 & 0.006000 & 0.321000 & -0.064000 & 0.824000 & max-sil | gain>=0.01 | stab>=floor \\
+deaths & level & shrink+asinh & Spectral & 0.409000 & 0.967000 & 0.004000 & 0.011000 & -0.024000 & 0.126000 & max-sil | gain>=0.01 | stab>=floor \\
+deaths & trend & shrink+asinh & KMeans & 0.373000 & 0.915000 & 0.009000 & 0.049000 & -0.052000 & 0.110000 & max-sil | gain>=0.01 | stab>=floor \\
+deaths & volatility & robust & Ward & 0.436000 & 0.589000 & 0.416000 & 0.000000 & 0.000000 & 0.000000 & robust: no added value \\
+deaths & crisis2015 & shrink+asinh & KMeans & 0.357000 & 0.655000 & 0.026000 & 0.046000 & -0.013000 & -0.142000 & max-sil | gain>=0.01 | stab>=floor \\
+deaths & crisis2020 & shrink+asinh & Spectral & 0.353000 & 0.896000 & 0.007000 & 0.037000 & -0.001000 & 0.049000 & max-sil | gain>=0.01 | stab>=floor \\
+deaths & recovery & shrink+asinh & KMeans & 0.353000 & 0.789000 & 0.015000 & 0.037000 & -0.016000 & -0.058000 & max-sil | gain>=0.01 | stab>=floor \\
+deaths & all\_combined & rank & KMeans & 0.135000 & 0.725000 & 0.146000 & 0.021000 & -0.109000 & -0.012000 & max-sil | gain>=0.01 | stab>=floor \\
+internal\_immigration & level & sg5p2+size\_regress & KMeans & 0.379000 & 0.964000 & 0.001000 & 0.026000 & -0.085000 & 0.029000 & max-sil | gain>=0.01 | stab>=floor \\
+internal\_immigration & trend & ma3+asinh & Spectral & 0.198000 & 0.710000 & 0.032000 & 0.024000 & 0.015000 & 0.233000 & max-sil | gain>=0.01 | stab>=floor \\
+internal\_immigration & volatility & shrink & Spectral & 0.331000 & 0.660000 & 0.513000 & 0.015000 & 0.021000 & -0.162000 & max-sil | gain>=0.01 | stab>=floor \\
+internal\_immigration & crisis2015 & robust & GMM & 0.220000 & 0.589000 & 0.251000 & 0.000000 & 0.000000 & 0.000000 & robust: no added value \\
+internal\_immigration & crisis2020 & robust & Ward & 0.195000 & 0.449000 & 0.074000 & 0.000000 & 0.000000 & 0.000000 & robust: no added value \\
+internal\_immigration & recovery & robust & Ward & 0.184000 & 0.481000 & 0.086000 & 0.000000 & 0.000000 & 0.000000 & robust: no added value \\
+internal\_immigration & all\_combined & robust & KMeans & 0.114000 & 0.780000 & 0.240000 & 0.000000 & 0.000000 & 0.000000 & robust: no added value \\
+internal\_emigration & level & robust & Ward & 0.356000 & 0.531000 & 0.001000 & 0.000000 & 0.000000 & 0.000000 & robust: no added value \\
+internal\_emigration & trend & robust & Spectral & 0.127000 & 0.831000 & 0.021000 & 0.000000 & 0.000000 & 0.000000 & robust: no added value \\
+internal\_emigration & volatility & robust & KMeans & 0.367000 & 0.790000 & 0.544000 & 0.000000 & 0.000000 & 0.000000 & robust: no added value \\
+internal\_emigration & crisis2015 & robust & Ward & 0.148000 & 0.316000 & 0.115000 & 0.000000 & 0.000000 & 0.000000 & robust: no added value \\
+internal\_emigration & crisis2020 & shrink+asinh & KMeans & 0.126000 & 0.860000 & 0.009000 & 0.010000 & 0.005000 & 0.005000 & max-sil | gain>=0.01 | stab>=floor \\
+internal\_emigration & recovery & robust & GMM & 0.150000 & 0.592000 & 0.286000 & 0.000000 & 0.000000 & 0.000000 & robust: no added value \\
+internal\_emigration & all\_combined & robust & KMeans & 0.103000 & 0.861000 & 0.370000 & 0.000000 & 0.000000 & 0.000000 & robust: no added value \\
+external\_immigration & level & ma3+size\_regress & KMeans & 0.654000 & 0.965000 & 0.016000 & 0.037000 & -0.005000 & 0.006000 & max-sil | gain>=0.01 | stab>=floor \\
+external\_immigration & trend & ma3 & Ward & 0.248000 & 0.761000 & 0.077000 & 0.026000 & -0.011000 & -0.016000 & max-sil | gain>=0.01 | stab>=floor \\
+external\_immigration & volatility & shrink & KMeans & 0.397000 & 0.930000 & 0.209000 & -0.241000 & -0.022000 & 0.071000 & max-sil | robust inadmissible | stab>=floor \\
+external\_immigration & crisis2015 & shrink & GMM & 0.201000 & 0.705000 & 0.047000 & 0.168000 & 0.020000 & -0.047000 & max-sil | gain>=0.01 | stab>=floor \\
+external\_immigration & crisis2020 & robust & GMM & 0.276000 & 0.849000 & 0.107000 & 0.000000 & 0.000000 & 0.000000 & robust: no added value \\
+external\_immigration & recovery & robust & GMM & 0.287000 & 0.657000 & 0.104000 & 0.000000 & 0.000000 & 0.000000 & robust: no added value \\
+external\_immigration & all\_combined & shrink+size\_regress & KMeans & 0.408000 & 0.930000 & 0.019000 & 0.096000 & -0.098000 & 0.535000 & max-sil | gain>=0.01 | stab>=floor \\
+\bottomrule
+\end{tabular}
+\end{table}

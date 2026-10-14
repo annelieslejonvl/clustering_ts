@@ -1,0 +1,40 @@
+\begin{table}
+\caption{Smoothing ablation for the level and trend representations. \texttt{ari\_vs\_baseline} compares each smoothed partition to the unsmoothed (\texttt{none}) one for the same flow and representation; \texttt{d\_pop\_coherence\_vs\_baseline} is the corresponding change in population coherence.}
+\label{tab:prep-smoothing}
+\begin{tabular}{lllrlrrrrrrr}
+\toprule
+flow & representation & preprocessing & n\_features & algorithm & silhouette & stability\_ari & min\_cluster\_size & admissible & ari\_vs\_baseline & pop\_coherence & d\_pop\_coherence\_vs\_baseline \\
+\midrule
+births & level & none & 6 & KMeans & 0.218000 & 0.718000 & 62 & True & -- & 0.028000 & 0.000000 \\
+births & level & ma3 & 6 & KMeans & 0.195000 & 0.953000 & 58 & True & 0.339000 & 0.044000 & 0.016000 \\
+births & level & sg5p2 & 6 & Ward & 0.255000 & 0.456000 & 24 & True & 0.402000 & 0.058000 & 0.030000 \\
+births & trend & none & 6 & KMeans & 0.143000 & 0.825000 & 55 & True & -- & 0.020000 & 0.000000 \\
+births & trend & ma3 & 6 & KMeans & 0.154000 & 0.792000 & 62 & True & 0.668000 & 0.013000 & -0.007000 \\
+births & trend & sg5p2 & 6 & KMeans & 0.153000 & 0.760000 & 51 & True & 0.894000 & 0.022000 & 0.002000 \\
+deaths & level & none & 2 & KMeans & 0.398000 & 0.841000 & 41 & True & -- & 0.028000 & 0.000000 \\
+deaths & level & ma3 & 2 & KMeans & 0.389000 & 0.855000 & 53 & True & 0.819000 & 0.031000 & 0.003000 \\
+deaths & level & sg5p2 & 2 & Ward & 0.401000 & 0.357000 & 13 & True & 0.439000 & 0.118000 & 0.090000 \\
+deaths & trend & none & 2 & KMeans & 0.324000 & 0.804000 & 51 & True & -- & 0.061000 & 0.000000 \\
+deaths & trend & ma3 & 2 & Spectral & 0.296000 & 0.856000 & 80 & True & 0.230000 & 0.001000 & -0.060000 \\
+deaths & trend & sg5p2 & 2 & Spectral & 0.320000 & 0.836000 & 24 & True & 0.478000 & 0.126000 & 0.065000 \\
+internal\_immigration & level & none & 10 & KMeans & 0.353000 & 0.935000 & 47 & True & -- & 0.086000 & 0.000000 \\
+internal\_immigration & level & ma3 & 10 & KMeans & 0.354000 & 0.935000 & 45 & True & 0.979000 & 0.086000 & 0.000000 \\
+internal\_immigration & level & sg5p2 & 10 & KMeans & 0.357000 & 0.969000 & 45 & True & 0.979000 & 0.086000 & 0.000000 \\
+internal\_immigration & trend & none & 10 & Ward & 0.174000 & 0.477000 & 50 & True & -- & 0.017000 & 0.000000 \\
+internal\_immigration & trend & ma3 & 10 & Spectral & 0.172000 & 0.716000 & 74 & True & 0.448000 & 0.042000 & 0.025000 \\
+internal\_immigration & trend & sg5p2 & 10 & KMeans & 0.167000 & 0.881000 & 66 & True & 0.305000 & 0.019000 & 0.002000 \\
+internal\_emigration & level & none & 10 & Ward & 0.356000 & 0.531000 & 45 & True & -- & 0.001000 & 0.000000 \\
+internal\_emigration & level & ma3 & 10 & KMeans & 0.352000 & 0.936000 & 43 & True & 0.572000 & 0.052000 & 0.051000 \\
+internal\_emigration & level & sg5p2 & 10 & Spectral & 0.350000 & 0.886000 & 45 & True & 0.592000 & 0.048000 & 0.047000 \\
+internal\_emigration & trend & none & 10 & Spectral & 0.127000 & 0.831000 & 80 & True & -- & 0.021000 & 0.000000 \\
+internal\_emigration & trend & ma3 & 10 & Spectral & 0.124000 & 0.865000 & 84 & True & 0.601000 & 0.020000 & -0.001000 \\
+internal\_emigration & trend & sg5p2 & 10 & Spectral & 0.122000 & 0.834000 & 84 & True & 0.896000 & 0.029000 & 0.008000 \\
+external\_immigration & level & none & 13 & KMeans & 0.617000 & 0.959000 & 19 & True & -- & 0.021000 & 0.000000 \\
+external\_immigration & level & ma3 & 13 & Ward & 0.652000 & 0.754000 & 19 & True & 0.706000 & 0.004000 & -0.017000 \\
+external\_immigration & level & sg5p2 & 13 & Ward & 0.637000 & 0.754000 & 19 & True & 0.803000 & 0.012000 & -0.009000 \\
+external\_immigration & trend & none & 13 & Ward & 0.222000 & 0.778000 & 12 & True & -- & 0.088000 & 0.000000 \\
+external\_immigration & trend & ma3 & 13 & Ward & 0.248000 & 0.761000 & 12 & True & 0.675000 & 0.077000 & -0.011000 \\
+external\_immigration & trend & sg5p2 & 13 & KMeans & 0.177000 & 0.845000 & 14 & True & 0.552000 & 0.047000 & -0.041000 \\
+\bottomrule
+\end{tabular}
+\end{table}

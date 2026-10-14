@@ -1,0 +1,100 @@
+Clustering significance -- independent-feature permutation null (B=999)
+
+== births  (n=285) ==
+  [level      ] k=3  silhouette=+0.236  null=+0.189 (p95=+0.208)  z=+3.3  p=0.0010
+        cluster 0 (n=110): split_sil=+0.198  p=0.0150  -> splittable
+        cluster 1 (n=133): split_sil=+0.214  p=0.0020  -> splittable
+        cluster 2 (n= 42): split_sil=+0.259  p=0.0020  -> splittable
+  [trend      ] k=3  silhouette=+0.143  null=+0.140 (p95=+0.153)  z=+0.3  p=0.4010
+        cluster 0 (n=138): split_sil=+0.165  p=0.0700  -> homogeneous (real)
+        cluster 1 (n= 55): split_sil=+0.147  p=0.6950  -> homogeneous (real)
+        cluster 2 (n= 92): split_sil=+0.294  p=0.0100  -> splittable
+  [volatility ] k=3  silhouette=+0.256  null=+0.154 (p95=+0.180)  z=+6.7  p=0.0010
+        cluster 0 (n=141): split_sil=+0.194  p=0.0920  -> homogeneous (real)
+        cluster 1 (n= 22): split_sil=+0.282  p=0.3050  -> homogeneous (real)
+        cluster 2 (n=122): split_sil=+0.164  p=0.6470  -> homogeneous (real)
+
+== deaths  (n=285) ==
+  [level      ] k=3  silhouette=+0.449  null=+0.326 (p95=+0.344)  z=+11.8  p=0.0010
+        cluster 0 (n= 24): split_sil=+0.584  p=0.2710  -> homogeneous (real)
+        cluster 1 (n=155): split_sil=+0.396  p=0.0020  -> splittable
+        cluster 2 (n=106): split_sil=+0.498  p=0.0010  -> splittable
+  [trend      ] k=4  silhouette=+0.336  null=+0.343 (p95=+0.362)  z=-0.6  p=0.7440
+        cluster 0 (n= 93): split_sil=+0.386  p=0.3680  -> homogeneous (real)
+        cluster 1 (n= 57): split_sil=+0.350  p=0.6510  -> homogeneous (real)
+        cluster 2 (n=100): split_sil=+0.368  p=0.1670  -> homogeneous (real)
+        cluster 3 (n= 35): split_sil=+0.402  p=0.1700  -> homogeneous (real)
+  [volatility ] k=3  silhouette=+0.415  null=+0.428 (p95=+0.447)  z=-1.1  p=0.8700
+        cluster 0 (n=148): split_sil=+0.357  p=0.0570  -> homogeneous (real)
+        cluster 1 (n= 23): split_sil=+0.479  p=0.0990  -> homogeneous (real)
+        cluster 2 (n=114): split_sil=+0.346  p=0.2330  -> homogeneous (real)
+
+== internal_immigration  (n=285) ==
+  [level      ] k=4  silhouette=+0.371  null=+0.095 (p95=+0.107)  z=+42.2  p=0.0010
+        cluster 0 (n= 62): split_sil=+0.413  p=0.0010  -> splittable
+        cluster 1 (n=148): split_sil=+0.254  p=0.0010  -> splittable
+        cluster 2 (n=  8): split_sil=+0.393  p=0.0010  -> splittable
+        cluster 3 (n= 67): split_sil=+0.320  p=0.0010  -> splittable
+  [trend      ] k=3  silhouette=+0.166  null=+0.081 (p95=+0.088)  z=+20.1  p=0.0010
+        cluster 0 (n=119): split_sil=+0.231  p=0.0010  -> splittable
+        cluster 1 (n= 97): split_sil=+0.144  p=0.3570  -> homogeneous (real)
+        cluster 2 (n= 69): split_sil=+0.186  p=0.0010  -> splittable
+  [volatility ] k=5  silhouette=+0.210  null=+0.096 (p95=+0.111)  z=+12.9  p=0.0010
+        cluster 0 (n= 83): split_sil=+0.117  p=0.1310  -> homogeneous (real)
+        cluster 1 (n=  8): split_sil=+0.185  p=0.5600  -> homogeneous (real)
+        cluster 2 (n= 92): split_sil=+0.165  p=0.2680  -> homogeneous (real)
+        cluster 3 (n= 69): split_sil=+0.237  p=0.0010  -> splittable
+        cluster 4 (n= 33): split_sil=+0.217  p=0.0360  -> splittable
+
+== internal_emigration  (n=285) ==
+  [level      ] k=4  silhouette=+0.302  null=+0.082 (p95=+0.090)  z=+44.6  p=0.0010
+        cluster 0 (n=109): split_sil=+0.259  p=0.0020  -> splittable
+        cluster 1 (n= 27): split_sil=+0.284  p=0.0010  -> splittable
+        cluster 2 (n=105): split_sil=+0.245  p=0.0010  -> splittable
+        cluster 3 (n= 44): split_sil=+0.336  p=0.0010  -> splittable
+  [trend      ] k=3  silhouette=+0.115  null=+0.077 (p95=+0.083)  z=+10.5  p=0.0010
+        cluster 0 (n= 57): split_sil=+0.110  p=0.7240  -> homogeneous (real)
+        cluster 1 (n= 96): split_sil=+0.125  p=0.0170  -> splittable
+        cluster 2 (n=132): split_sil=+0.129  p=0.0090  -> splittable
+  [volatility ] k=5  silhouette=+0.207  null=+0.099 (p95=+0.114)  z=+11.6  p=0.0010
+        cluster 0 (n= 98): split_sil=+0.124  p=0.0170  -> splittable
+        cluster 1 (n= 36): split_sil=+0.155  p=0.0700  -> homogeneous (real)
+        cluster 2 (n=  9): split_sil=+0.195  p=0.1740  -> homogeneous (real)
+        cluster 3 (n= 62): split_sil=+0.122  p=0.1320  -> homogeneous (real)
+        cluster 4 (n= 80): split_sil=+0.243  p=0.0010  -> splittable
+
+== external_immigration  (n=285) ==
+  [level      ] k=3  silhouette=+0.648  null=+0.294 (p95=+0.348)  z=+9.5  p=0.0010
+        cluster 0 (n=230): split_sil=+0.454  p=0.0010  -> splittable
+        cluster 1 (n= 16): split_sil=+0.476  p=0.0010  -> splittable
+        cluster 2 (n= 39): split_sil=+0.416  p=0.0010  -> splittable
+  [trend      ] k=3  silhouette=+0.162  null=+0.122 (p95=+0.212)  z=+0.9  p=0.2140
+        cluster 0 (n=149): split_sil=+0.549  p=0.0010  -> splittable
+        cluster 1 (n= 18): split_sil=+0.190  p=0.5200  -> homogeneous (real)
+        cluster 2 (n=118): split_sil=+0.342  p=0.0010  -> splittable
+  [volatility ] k=4  silhouette=+0.367  null=+0.313 (p95=+0.380)  z=+1.3  p=0.0890
+        cluster 0 (n= 81): split_sil=+0.226  p=0.0830  -> homogeneous (real)
+        cluster 1 (n=  8): split_sil=+0.261  p=0.2400  -> homogeneous (real)
+        cluster 2 (n=182): split_sil=+0.189  p=0.0010  -> splittable
+        cluster 3 (n= 14): split_sil=+0.262  p=0.0500  -> splittable
+
+Structure test summary (Holm-Bonferroni across all axes):
+         feature_set       lens  k  silhouette     p  p_holm  significant_0.05
+              births      level  3      0.2358 0.001   0.015              True
+              births      trend  3      0.1432 0.401   1.000             False
+              births volatility  3      0.2555 0.001   0.015              True
+              deaths      level  3      0.4493 0.001   0.015              True
+              deaths      trend  4      0.3355 0.744   1.000             False
+              deaths volatility  3      0.4152 0.870   1.000             False
+internal_immigration      level  4      0.3711 0.001   0.015              True
+internal_immigration      trend  3      0.1664 0.001   0.015              True
+internal_immigration volatility  5      0.2096 0.001   0.015              True
+ internal_emigration      level  4      0.3019 0.001   0.015              True
+ internal_emigration      trend  3      0.1150 0.001   0.015              True
+ internal_emigration volatility  5      0.2072 0.001   0.015              True
+external_immigration      level  3      0.6479 0.001   0.015              True
+external_immigration      trend  3      0.1615 0.214   0.856             False
+external_immigration volatility  4      0.3670 0.089   0.445             False
+
+10/15 axes show significant structure at Holm-adjusted 0.05.
+Wrote significance.csv and significance_clusters.csv to data/cluster_labels/.

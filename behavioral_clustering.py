@@ -7,6 +7,11 @@ adds *stable* structure or merely dilutes the signal (order-dependent descriptor
 often noisy on only 13 timepoints, so we don't assume richer == better; we test it).
 
 Feature families (each per channel, then robust-scaled):
+  level       -- pre-crisis mean level per channel (the cross-sectional magnitude /
+                 "how big" the municipality is, before any shock). Deliberately kept as a
+                 separate axis: it is the size signal the structural/trend views strip out,
+                 so decomposing a partition's coherence onto it reveals whether an algorithm
+                 is secretly clustering on size rather than on behaviour.
   trend       -- least-squares slope over the 13 years (direction/rate of change).
   volatility  -- std of year-on-year first differences (how fluctuating the series is).
   crisis2015  -- mean over the 2015 window minus the pre-2015 baseline (migration shock).
@@ -29,6 +34,7 @@ import importlib.util
 import os
 
 import numpy as np
+import pandas as pd
 
 _DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -44,6 +50,7 @@ b = _load("b", "baseline_traditional.py")
 tc = _load("tc", "trend_clustering.py")
 
 K = 3
+REPRESENTATION_NAME = "all_combined"
 
 
 # ----------------------------------------------------------------- representation
@@ -62,6 +69,7 @@ def feature_families(X):
     baseline = X[:, pre, :].mean(1)
 
     fam = {}
+    fam["level"] = baseline
     fam["trend"] = b._linear_slope(t, X.transpose(0, 2, 1))
     fam["volatility"] = np.diff(X, axis=1).std(1)
     fam["crisis2015"] = X[:, c15_s:c15_e + 1, :].mean(1) - baseline
@@ -79,6 +87,13 @@ def combined(fam):
     return np.column_stack([scaled(M) for M in fam.values()])
 
 
+def representations(fam):
+    """All behavioural representations evaluated by this script."""
+    reps = {fn: scaled(M) for fn, M in fam.items()}
+    reps[REPRESENTATION_NAME] = combined(fam)
+    return reps
+
+
 # ------------------------------------------------------------------------- metrics
 def coherence(S, labels):
     """Fraction of total variance of S that lies between groups (multivariate eta^2)."""
@@ -94,9 +109,7 @@ def coherence(S, labels):
 def ablation(name, fam):
     print(f"== {name}  ablation (KMeans, k={K}) -- does each family add stable structure? ==")
     print(f"  {'family':12s} dims  sizes              sil     coherence  stability")
-    reps = {fn: scaled(M) for fn, M in fam.items()}
-    reps["ALL combined"] = combined(fam)
-    for fn, S in reps.items():
+    for fn, S in representations(fam).items():
         lab = b.kmeans(S, K, seed=0)
         sil = b.silhouette(S, lab)
         coh = coherence(S, lab)
@@ -122,7 +135,7 @@ def behavioural_signature(fam, labels, k):
 
 
 def combined_typology(name, fam):
-    S = combined(fam)
+    S = representations(fam)[REPRESENTATION_NAME]
     print(f"== {name}  combined behavioural typology  (rep dims={S.shape[1]}) ==")
     labels_by_algo = {}
     for algo, fit in tc.ALGOS.items():
@@ -134,11 +147,58 @@ def combined_typology(name, fam):
         # coherence decomposed per family: which behavioural axes the partition explains.
         per_fam = {fn: coherence(scaled(M), lab) for fn, M in fam.items()}
         coh_str = " ".join(f"{fn}:{c:.2f}" for fn, c in per_fam.items())
-        print(f"  [{algo:6s}] sizes={sizes}  sil={sil:+.3f}  stability={stab:.3f}±{std:.3f}")
+        print(f"  [{algo:8s}] sizes={sizes}  sil={sil:+.3f}  stability={stab:.3f}±{std:.3f}")
         print(f"        coherence by family: {coh_str}")
         print(behavioural_signature(fam, lab, K))
-    agree = b.adjusted_rand_index(labels_by_algo["KMeans"], labels_by_algo["GMM"])
-    print(f"  KMeans vs GMM agreement (ARI): {agree:+.3f}\n")
+    names, M = tc.pairwise_ari(labels_by_algo)
+    print("  cross-algorithm agreement (ARI):")
+    print(tc.format_pairwise(names, M, indent="    "), "\n")
+
+
+def export_label_combinations(out_dir=None):
+    """Write labels for every feature-set / representation / algorithm combination."""
+    if out_dir is None:
+        out_dir = os.path.join(_DIR, "data", "cluster_labels")
+    os.makedirs(out_dir, exist_ok=True)
+
+    profiles = None
+    summary_rows = []
+
+    for fs_name, filename in b.FEATURE_SETS.items():
+        X = b.load_series(filename)
+        fam = feature_families(X)
+        cols = {}
+
+        for rep_name, S in representations(fam).items():
+            for algo, fit in tc.ALGOS.items():
+                labels = fit(S, K, seed=0)
+                col = f"{fs_name}__{rep_name}__{algo}"
+                cols[col] = labels
+                stab, stab_std = tc.stability(S, K, fit)
+                summary_rows.append({
+                    "feature_set": fs_name,
+                    "representation": rep_name,
+                    "algorithm": algo,
+                    "k": K,
+                    "n_features": S.shape[1],
+                    "silhouette": b.silhouette(S, labels),
+                    "coherence": coherence(S, labels),
+                    "stability_ari": stab,
+                    "stability_sd": stab_std,
+                    "sizes": np.bincount(labels, minlength=K).astype(int).tolist(),
+                })
+
+        df = pd.DataFrame(cols)
+        profiles = df if profiles is None else pd.concat([profiles, df], axis=1)
+
+    profiles.insert(0, "muni_index", np.arange(len(profiles)))
+    summary = pd.DataFrame(summary_rows)
+
+    profiles_path = os.path.join(out_dir, "behavioral_cluster_labels.csv")
+    summary_path = os.path.join(out_dir, "behavioral_cluster_summary.csv")
+    profiles.to_csv(profiles_path, index=False)
+    summary.to_csv(summary_path, index=False)
+    return profiles_path, summary_path, profiles, summary
 
 
 def main():
@@ -148,6 +208,9 @@ def main():
         fam = feature_families(X)
         ablation(name, fam)
         combined_typology(name, fam)
+    profiles_path, summary_path, profiles, _ = export_label_combinations()
+    print(f"Wrote {profiles.shape[1] - 1} behavioural label combinations -> {profiles_path}")
+    print(f"Wrote behavioural clustering summary -> {summary_path}")
 
 
 if __name__ == "__main__":

@@ -7,4 +7,25 @@ License: MIT
 Requires-Python: >=3.11
 Description-Content-Type: text/markdown
 
-##ackage to cluster Communities in Flanders based on demographic/socio-economic data
+## Package to cluster communities in Flanders based on demographic/socio-economic data
+
+### Alternative clustering experiments
+
+Run the dependency-light alternatives for the 13-year municipal time series:
+
+```bash
+python alternative_clustering.py --n-boot 10
+```
+
+This implements:
+
+- model-based clustering on behavioural descriptors;
+- growth/trajectory-coefficient clustering using 2015 and 2020-2021 crisis basis terms;
+- sparse PCA/factor-score clustering to reduce correlated variables;
+- fuzzy c-means for soft municipal profiles.
+
+Outputs are written to `data/cluster_labels/`:
+
+- `alternative_cluster_profiles.csv`: one row per municipality index with labels and uncertainty scores;
+- `alternative_cluster_summary.csv`: k, sizes, silhouette, bootstrap ARI stability, BIC/ICL where available;
+- `alternative_factor_loadings.csv`: sparse factor loadings used by the factor-score option.

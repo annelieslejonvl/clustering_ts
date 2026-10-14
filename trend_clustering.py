@@ -8,13 +8,27 @@ representation here is the **slope vector**: one least-squares slope per feature
 robust-scaled. Trends are a continuum, so k=3 is a *discretization of a gradient* into
 representative behavioural profiles, not a claim of crisp natural types.
 
-We compare two clustering algorithms on that fixed representation:
+We compare a *family* of clustering algorithms on that fixed representation, each
+resting on a different notion of what a "cluster" is, so agreement between them is
+evidence of real structure rather than an artefact of one algorithm's bias:
 
-  KMeans  -- hard, spherical, equal-volume assignment (our existing k-means++ baseline).
-  GMM     -- soft, full-covariance Gaussian mixture (EM). Lets clusters have different
-             shapes/orientations and yields posterior probabilities, so a municipality
-             on the boundary of two behavioural profiles is represented as such -- a
-             better fit for a gradient than hard KMeans.
+  KMeans   -- hard, spherical, equal-volume assignment (our existing k-means++ baseline).
+  GMM      -- soft, full-covariance Gaussian mixture (EM). Lets clusters have different
+              shapes/orientations and yields posterior probabilities, so a municipality
+              on the boundary of two behavioural profiles is represented as such -- a
+              better fit for a gradient than hard KMeans.
+  Ward     -- agglomerative hierarchical clustering with Ward linkage (Lance-Williams).
+              Bottom-up merging that minimises the within-cluster variance increase; makes
+              no centroid assumption and is deterministic, a structural cross-check on the
+              partitional methods.
+  Spectral -- normalised-cut spectral clustering: an RBF affinity graph (median-heuristic
+              bandwidth), the symmetric normalised Laplacian, and KMeans on its k leading
+              eigenvectors (Ng-Jordan-Weiss). Captures non-convex / manifold structure
+              that Euclidean KMeans cannot.
+
+Adding an algorithm is a one-line entry in ``ALGOS``; every downstream comparison,
+stability check and export iterates that registry, so the whole pipeline extends
+automatically.
 
 Both are validated the same way:
 
@@ -118,6 +132,80 @@ def gmm(X, k, n_init=10, max_iter=200, reg=1e-3, seed=0):
     return best_lab
 
 
+# ------------------------------------------------------- Ward agglomerative (Lance-Williams)
+def agglomerative_ward(X, k, seed=0):
+    """Ward-linkage agglomerative clustering, numpy-only. ``seed`` unused (deterministic).
+
+    Start from singletons and repeatedly merge the pair whose union increases the total
+    within-cluster sum of squares the least, updating the distance matrix with the
+    Lance-Williams recurrence for Ward. Distances are squared Euclidean, as Ward requires.
+    O(n^2) memory / O(n^2) merges -- fine for the 285 municipalities here. Deterministic,
+    so it is a bias-independent cross-check on the partitional methods.
+    """
+    n = X.shape[0]
+    if k >= n:
+        return np.arange(n)
+    D = ((X[:, None, :] - X[None, :, :]) ** 2).sum(2).astype(float)  # squared euclidean
+    np.fill_diagonal(D, np.inf)
+    size = np.ones(n)
+    active = np.ones(n, bool)
+    members = [[i] for i in range(n)]
+
+    n_clusters = n
+    while n_clusters > k:
+        masked = np.where(active[:, None] & active[None, :], D, np.inf)
+        i, j = divmod(int(np.argmin(masked)), n)
+        if i > j:
+            i, j = j, i
+        si, sj, sij = size[i], size[j], D[i, j]
+        for m in np.where(active)[0]:
+            if m == i or m == j:
+                continue
+            sm = size[m]
+            D[i, m] = D[m, i] = (
+                (si + sm) * D[i, m] + (sj + sm) * D[j, m] - sm * sij
+            ) / (si + sj + sm)
+        size[i] = si + sj
+        members[i].extend(members[j])
+        active[j] = False
+        D[j, :] = D[:, j] = np.inf
+        n_clusters -= 1
+
+    labels = np.empty(n, int)
+    for lab, i in enumerate(np.where(active)[0]):
+        labels[members[i]] = lab
+    return labels
+
+
+# --------------------------------------------------------------- spectral (normalised cut)
+def spectral(X, k, seed=0, gamma=None):
+    """Normalised-cut spectral clustering (Ng-Jordan-Weiss), numpy-only.
+
+    Build a dense RBF affinity A_ij = exp(-gamma * ||x_i - x_j||^2) with gamma set from the
+    median pairwise distance (a parameter-free bandwidth heuristic), form the symmetric
+    normalised Laplacian L = I - D^-1/2 A D^-1/2, embed each point in its k leading (smallest
+    eigenvalue) eigenvectors, row-normalise, and KMeans that embedding. Captures non-convex
+    structure a Euclidean KMeans on the raw slopes would miss. ``seed`` drives the final
+    KMeans only; the embedding is deterministic.
+    """
+    n = X.shape[0]
+    D2 = ((X[:, None, :] - X[None, :, :]) ** 2).sum(2)
+    if gamma is None:
+        med = np.median(D2[~np.eye(n, dtype=bool)])
+        gamma = 1.0 / med if med > 0 else 1.0
+    A = np.exp(-gamma * D2)
+    np.fill_diagonal(A, 0.0)
+    deg = A.sum(1)
+    inv_sqrt = 1.0 / np.sqrt(np.maximum(deg, 1e-12))
+    L = np.eye(n) - (A * inv_sqrt[:, None]) * inv_sqrt[None, :]
+    L = (L + L.T) / 2.0                                   # enforce symmetry for eigh
+    _, vecs = np.linalg.eigh(L)
+    U = vecs[:, :k]                                       # k smallest eigenvalues
+    norms = np.sqrt((U ** 2).sum(1, keepdims=True))
+    norms[norms == 0] = 1.0
+    return b.kmeans(U / norms, k, seed=seed)
+
+
 # ------------------------------------------------------------------------- metrics
 def trend_coherence(S, labels):
     """Fraction of total slope variance that lies between groups (multivariate eta^2).
@@ -154,9 +242,38 @@ def stability(M, k, fit_fn, n_boot=20, frac=0.9, seed=0):
 
 # --------------------------------------------------------------------------- driver
 ALGOS = {
-    "KMeans": lambda M, k, seed=0: b.kmeans(M, k, seed=seed),
-    "GMM":    lambda M, k, seed=0: gmm(M, k, seed=seed),
+    "KMeans":   lambda M, k, seed=0: b.kmeans(M, k, seed=seed),
+    "GMM":      lambda M, k, seed=0: gmm(M, k, seed=seed),
+    "Ward":     lambda M, k, seed=0: agglomerative_ward(M, k, seed=seed),
+    "Spectral": lambda M, k, seed=0: spectral(M, k, seed=seed),
 }
+
+
+def pairwise_ari(labels_by_algo):
+    """Symmetric algorithm x algorithm adjusted-Rand matrix (1.0 on the diagonal).
+
+    Returns (names, M). M[i, j] is how similarly algorithms i and j partition the same
+    representation -- high off-diagonal values mean the structure is algorithm-independent.
+    """
+    names = list(labels_by_algo)
+    n = len(names)
+    M = np.eye(n)
+    for i in range(n):
+        for j in range(i + 1, n):
+            M[i, j] = M[j, i] = b.adjusted_rand_index(
+                labels_by_algo[names[i]], labels_by_algo[names[j]])
+    return names, M
+
+
+def format_pairwise(names, M, indent="  "):
+    """Render a pairwise-ARI matrix as an aligned text table."""
+    width = max(6, max(len(nm) for nm in names))
+    header = indent + " " * (width + 1) + " ".join(f"{nm:>{width}s}" for nm in names)
+    rows = [header]
+    for i, nm in enumerate(names):
+        cells = " ".join(f"{M[i, j]:>+{width}.2f}" for j in range(len(names)))
+        rows.append(f"{indent}{nm:>{width}s} {cells}")
+    return "\n".join(rows)
 
 
 def describe_groups(X, labels, k):
@@ -198,15 +315,16 @@ def run_feature_set(name, filename):
         stab_mean, stab_std = stability(S, K, fit)
         sizes = np.bincount(lab, minlength=K).tolist()
         labels_by_algo[algo] = lab
-        print(f"  [{algo:6s}] k={K}  sizes={sizes}  sil={sil:+.3f}  "
+        print(f"  [{algo:8s}] k={K}  sizes={sizes}  sil={sil:+.3f}  "
               f"coherence={coh:.3f}  stability={stab_mean:.3f}±{stab_std:.3f}")
         print(describe_groups(X, lab, K))
-    agree = b.adjusted_rand_index(labels_by_algo["KMeans"], labels_by_algo["GMM"])
-    print(f"  KMeans vs GMM agreement (ARI): {agree:+.3f}\n")
+    names, M = pairwise_ari(labels_by_algo)
+    print("  cross-algorithm agreement (ARI):")
+    print(format_pairwise(names, M, indent="    "), "\n")
 
 
 def main():
-    print("Trend-descriptive clustering -- KMeans vs GMM on per-feature slope vectors\n")
+    print("Trend-descriptive clustering -- KMeans / GMM / Ward / Spectral on slope vectors\n")
     for name, filename in b.FEATURE_SETS.items():
         run_feature_set(name, filename)
 

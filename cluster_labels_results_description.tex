@@ -1,0 +1,139 @@
+\section{Gegenereerde resultaatbestanden}
+\label{sec:cluster-label-results}
+
+De clustering- en validatieresultaten worden opgeslagen in
+\texttt{clustering\_ts/data/cluster\_labels/}. Deze map bevat zowel primaire
+resultaten voor de rapportage als aanvullende diagnostische bestanden. De bestanden
+kunnen in vier groepen worden gelezen: clusterlabels per gemeente, kwaliteitsmaten per
+algoritme, significantieanalyse en preprocessing-ablation.
+
+\subsection{Welke bestanden waarvoor gebruikt worden}
+
+De belangrijkste bestanden voor de interpretatie van de resultaten zijn:
+\begin{itemize}
+    \item \texttt{scores\_by\_rep\_feature\_algo.csv}: algemene scoretabel per
+    demografische variabele, descriptor en algoritme. Dit is de basis voor de
+    performantie-tabellen in het rapport.
+    \item \texttt{behavioral\_cluster\_summary.csv}: samenvatting van de
+    gedragsclustering per variabele, representatie en algoritme, inclusief
+    silhouette, coherentie, stabiliteit en clustergroottes.
+    \item \texttt{behavioral\_cluster\_labels.csv}: clusterlabels per gemeente voor
+    elke combinatie van variabele, representatie en algoritme. Dit bestand wordt
+    gebruikt om kaarten en profielgrafieken te maken.
+    \item \texttt{significance.csv} en \texttt{sigclust.csv}: resultaten van de
+    significantieanalyse. Deze bestanden geven aan of de gevonden clusterstructuur
+    sterker is dan verwacht onder een nulmodel zonder duidelijke clusterstructuur.
+    \item \texttt{preprocessing\_ablation\_recommended.csv}: aanbevolen
+    preprocessing per combinatie van variabele en representatie.
+\end{itemize}
+
+De overige CSV-bestanden zijn ondersteunend. Ze bevatten detailresultaten voor
+alternatieve clusteringmethoden, factorloadings, gemeentelijke profielnamen of
+gedetailleerde ablation-resultaten.
+
+\subsection{Overzicht van de CSV-resultaten}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Overzicht van de gegenereerde CSV-bestanden in
+\texttt{clustering\_ts/data/cluster\_labels/}. Het aantal rijen telt de header niet
+mee.}
+\label{tab:cluster-label-csv-overview}
+\begin{tabular}{p{0.33\linewidth}rp{0.48\linewidth}}
+\hline
+\textbf{Bestand} & \textbf{Rijen} & \textbf{Inhoud} \\
+\hline
+\texttt{scores\_by\_rep\_feature\_algo.csv} & 140 &
+Scoretabel per representatie, variabele en algoritme met silhouette, coherentie,
+stabiliteit en clustergroottes. De tabel bevat nu ook de aanbevolen preprocessing uit
+de ablation-analyse per variabele en representatie. \\
+\texttt{algorithm\_comparison\_summary.csv} & 12 &
+Samenvatting van algoritmevergelijkingen voor gecombineerde representaties, inclusief
+coherentie per descriptorfamilie. \\
+\texttt{behavioral\_cluster\_summary.csv} & 84 &
+Uitgebreide samenvatting van de gedragsclusters per variabele, representatie en
+algoritme. \\
+\texttt{behavioral\_cluster\_labels.csv} & 285 &
+Gemeentelijke clusterlabels voor alle combinaties van variabele, representatie en
+algoritme. \\
+\texttt{behavioural\_profiles.csv} & 285 &
+Afgeleide gemeentelijke profielkenmerken op basis van de gedragsrepresentaties. \\
+\texttt{behavioural\_profiles\_named.csv} & 285 &
+Leesbare profielnamen per gemeente, bijvoorbeeld hoog of laag niveau, stijgende of
+dalende trend en lage of hoge volatiliteit. \\
+\texttt{optimal\_algorithm\_by\_lens.csv} & 3 &
+Per lens de geselecteerde optimale methode op basis van stabiliteit en de beschikbare
+algoritmen. \\
+\texttt{significance.csv} & 30 &
+Globale significantietest per variabele en lens, met geobserveerde clusterindex,
+nulverdeling, \(p\)-waarde en Holm-gecorrigeerde \(p\)-waarde. \\
+\texttt{significance\_clusters.csv} & 108 &
+Cluster-specifieke significantieanalyse die aangeeft of individuele clusters verder
+opsplitsbaar zijn. \\
+\texttt{sigclust.csv} & 30 &
+Alternatieve SigClust-output per variabele en lens, met clusterindex, nulmodel,
+\(p\)-waarde en significantie-indicator. \\
+\texttt{sigclust\_clusters.csv} & 108 &
+Cluster-specifieke SigClust-diagnostiek met verdicts zoals homogeen of opsplitsbaar. \\
+\texttt{preprocessing\_ablation\_smoothing.csv} & 30 &
+Ablation-resultaten voor smoothing, beperkt tot \texttt{level} en \texttt{trend}. \\
+\texttt{preprocessing\_ablation\_pca.csv} & 70 &
+Vergelijking tussen volledige representaties en PCA-reductie met minstens
+\(90\%\) behouden variantie. \\
+\texttt{preprocessing\_ablation\_transform.csv} & 210 &
+Volledige vergelijking van schaal- en transformatievarianten, waaronder
+\texttt{robust}, \texttt{asinh}, \texttt{rank}, \texttt{size\_regress},
+\texttt{shrink} en \texttt{clr}. \\
+\texttt{preprocessing\_ablation\_recommended.csv} & 35 &
+Aanbevolen preprocessing per variabele en representatie, gekozen op basis van
+silhouette onder een stabiliteitsvoorwaarde. \\
+\texttt{alternative\_cluster\_summary.csv} & 12 &
+Samenvatting van alternatieve clusteringexperimenten, zoals descriptor-GMM,
+trajectcoefficienten, sparse-factor clustering en fuzzy c-means. \\
+\texttt{alternative\_cluster\_profiles.csv} & 285 &
+Gemeentelijke labels en onzekerheidsscores voor de alternatieve clusteringmethoden. \\
+\texttt{alternative\_factor\_loadings.csv} & 162 &
+Factorloadings voor de sparse-factor benadering, inclusief bijdrage per component en
+verklaarde variantie. \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Interpretatie}
+
+Voor de hoofdresultaten wordt vertrokken van
+\texttt{scores\_by\_rep\_feature\_algo.csv} en
+\texttt{behavioral\_cluster\_summary.csv}. Deze bestanden laten toe om per
+demografische variabele te bepalen welke representatie en welk algoritme de meest
+bruikbare clusterstructuur opleveren. In
+\texttt{scores\_by\_rep\_feature\_algo.csv} staan daarnaast de kolommen
+\texttt{ablation\_choice}, \texttt{ablation\_algorithm},
+\texttt{ablation\_silhouette}, \texttt{ablation\_stability\_ari} en
+\texttt{ablation\_d\_sil\_vs\_robust}, zodat de gewone performantie en de
+preprocessing-aanbeveling in dezelfde tabel gelezen kunnen worden. De overeenkomstige
+gemeentelabels staan in
+\texttt{behavioral\_cluster\_labels.csv} en vormen de input voor kaarten en
+tijdreeksprofielen.
+
+De significantiebestanden geven een tweede controle op de resultaten. Waar de
+performantiematen aangeven hoe goed en stabiel een oplossing is, testen
+\texttt{significance.csv} en \texttt{sigclust.csv} of de waargenomen structuur
+sterker is dan wat onder een nulmodel verwacht wordt. De bestanden met suffix
+\texttt{\_clusters.csv} voeren dezelfde redenering uit op clusterniveau en geven aan
+of een bestaande cluster inhoudelijk homogeen blijft of nog verder opgesplitst kan
+worden.
+
+De preprocessing-ablationbestanden documenteren de gevoeligheid van de resultaten voor
+voorbewerking. \texttt{preprocessing\_ablation\_recommended.csv} is hiervan de
+samenvatting: het bestand geeft per variabele en representatie de aanbevolen
+preprocessing op basis van de hoogste silhouette-score, op voorwaarde dat de
+bootstrap-stabiliteit niet te sterk daalt. De drie detailbestanden voor smoothing,
+PCA en transformaties maken zichtbaar waarom een bepaalde preprocessing wel of niet
+wordt aanbevolen.
+
+Tot slot dienen de alternatieve clusteringbestanden als robuustheidscontrole. Ze
+testen of andere modelklassen vergelijkbare gemeentetypes opleveren en rapporteren
+daarbij onzekerheidsscores, BIC/ICL voor mengmodellen en factorloadings voor de
+sparse-factor representatie. Deze resultaten zijn nuttig als aanvullende diagnose,
+maar vormen niet de primaire basis voor de kaarten en hoofdtabellen in het rapport.
